@@ -1,0 +1,16 @@
+# 运行时数据（数据库、备份），保留空目录占位
+data/*
+!data/.gitkeep
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 打包产物
+*.zip

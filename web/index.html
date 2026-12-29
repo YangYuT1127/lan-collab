@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>局域网在线协作工具</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- 登录遮罩 -->
+  <div id="loginMask" class="mask hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span class="login-logo">局域网在线协作工具</span>
+      </div>
+      <div class="login-sub">输入你的名字，开始一起work</div>
+      <input id="nameInput" placeholder="你的名字" maxlength="12" autocomplete="off">
+      <button id="loginBtn" class="btn primary block">进入</button>
+      <div class="login-hint">同一局域网内，输入名字即可加入协作</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- 顶部导航 -->
+    <header class="nav">
+      <div class="brand">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span class="brand-name">局域网在线协作工具</span>
+      </div>
+      <div class="seg">
+        <button class="seg-btn active" data-view="tasks">任务</button>
+        <button class="seg-btn" data-view="sheet">表格</button>
+        <button class="seg-btn" data-view="doc">文档</button>
+      </div>
+      <div class="nav-right">
+        <button class="me" id="meBtn" title="修改名字">
+          <span class="avatar" id="meAvatar">?</span>
+          <span class="me-name" id="meName">—</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ===== 任务视图 ===== -->
+      <section id="viewTasks" class="view">
+        <header class="panel page-head">
+          <div>
+            <div class="eyebrow">TASKS</div>
+            <h1 class="page-title">任务</h1>
+          </div>
+          <p class="page-meta">
+            <span id="taskCount"></span>
+            <span class="sep"></span>
+            <span id="onlineText"></span>
+          </p>
+        </header>
+
+        <div class="panel composer">
+          <span class="composer-label">NEW&nbsp;TASK</span>
+          <input id="taskTitle" class="composer-title" placeholder="要做什么？" maxlength="80" autocomplete="off">
+          <div class="composer-fields">
+            <label class="field w-fixed"><span>负责人</span><input id="taskAssignee" maxlength="12" autocomplete="off"></label>
+            <label class="field w-mid"><span>关联文档</span>
+              <select id="taskLink"><option value="">不关联</option></select>
+            </label>
+            <label class="field grow"><span>补充说明</span><input id="taskDetail" maxlength="200" autocomplete="off"></label>
+          </div>
+          <div class="composer-actions">
+            <button id="taskAdd" class="btn primary composer-publish">发布</button>
+          </div>
+        </div>
+
+        <section class="panel list-panel"><div id="taskList" class="task-list"></div></section>
+      </section>
+
+      <!-- ===== 表格 / 文档视图 ===== -->
+      <section id="viewDocs" class="view hidden">
+        <header class="panel page-head">
+          <div>
+            <div class="eyebrow" id="docsEyebrow">DOCUMENTS</div>
+            <h1 class="page-title" id="docsTitle">文档</h1>
+          </div>
+          <p class="page-meta"><span id="docMeta"></span></p>
+        </header>
+
+        <div class="panel doc-bar">
+          <div class="doc-left">
+            <input id="docTitle" class="title-input" placeholder="文档标题">
+            <span class="doc-meta">
+              <input id="cellAddr" class="addr-box" readonly value="A1">
+              <span id="docKind" class="pill"></span>
+              <span id="lockTag" class="pill lock hidden">已锁定</span>
+            </span>
+          </div>
+          <div class="bar-actions">
+            <button class="btn" id="newSheet">＋表格</button>
+            <button class="btn" id="newDoc">＋文档</button>
+            <span class="divider"></span>
+            <button class="btn" id="undoBtn">撤销</button>
+            <button class="btn" id="redoBtn">重做</button>
+            <span class="divider" id="sheetOps"></span>
+            <button class="btn" id="addRow" hidden>行</button>
+            <button class="btn" id="delRow" hidden>删行</button>
+            <button class="btn" id="addCol" hidden>列</button>
+            <button class="btn" id="delCol" hidden>删列</button>
+            <span id="docTools" class="doc-tools hidden">
+              <button class="btn" data-fmt="h1">标题1</button>
+              <button class="btn" data-fmt="h2">标题2</button>
+              <button class="btn" data-fmt="p">正文</button>
+              <button class="btn" data-fmt="li">列表</button>
+              <button class="btn" id="boldBtn"><b>B</b></button>
+              <button class="btn" id="italicBtn"><i>I</i></button>
+              <button class="btn" id="addBlock">＋段落</button>
+            </span>
+            <span class="divider"></span>
+            <button class="btn" id="importBtn">导入</button>
+            <button class="btn" id="exportBtn">导出</button>
+            <button class="btn" id="lockBtn">锁定</button>
+            <button class="btn" id="historyBtn">历史</button>
+          </div>
+        </div>
+
+        <div class="panel chips-wrap"><div id="docChips" class="chips"></div></div>
+
+        <section class="panel area">
+          <div id="emptyTip" class="empty-tip hidden">选择上方一个文档，或新建表格 / 文档开始协作。</div>
+          <div id="sheetHost" class="sheet-host hidden"></div>
+          <div id="docHost" class="doc-host hidden"></div>
+        </section>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- 历史面板 -->
+  <aside class="history-panel hidden" id="historyPanel">
+    <div class="panel-head">
+      <span>历史版本</span>
+      <button class="btn" id="closeHistory">✕</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </aside>
+
+  <input type="file" id="fileInput" class="hidden">
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
