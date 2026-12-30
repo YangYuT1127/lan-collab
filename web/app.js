@@ -13,6 +13,7 @@ var state = {
   me: localStorage.getItem("collab_name") || "",
   uid: _uid,
   view: "tasks",
+  lastView: "tasks",
   docs: [],
   current: null,
   tasks: [],
@@ -90,13 +91,40 @@ function bindLogin() {
 // ---------- 视图切换 ----------
 function switchView(view) {
   state.view = view;
-  var tasksView = view === "tasks";
-  $("viewTasks").classList.toggle("hidden", !tasksView);
-  $("viewDocs").classList.toggle("hidden", tasksView);
+  var isAbout = view === "about";
+  if (!isAbout) state.lastView = view;
+  $("viewTasks").classList.toggle("hidden", view !== "tasks");
+  $("viewDocs").classList.toggle("hidden", isAbout || view === "tasks");
+  $("viewAbout").classList.toggle("hidden", !isAbout);
+  var keep = isAbout ? (state.lastView || "tasks") : view;
   var btns = document.querySelectorAll(".seg-btn");
   for (var i = 0; i < btns.length; i++) {
-    btns[i].classList.toggle("active", btns[i].dataset.view === view);
+    btns[i].classList.toggle("active", btns[i].dataset.view === keep);
   }
+  var ab = $("aboutBtn");
+  if (ab) ab.classList.toggle("active", isAbout);
+  if (isAbout) window.scrollTo(0, 0);
+}
+
+/* 站内离线打开作者页：再次点击回到原来那一页 */
+function toggleAbout() {
+  if (state.view === "about") { switchView(state.lastView || "tasks"); return; }
+  switchView("about");
+}
+
+/* 内网不通外网：地址只复制，不跳转 */
+function copyText(txt) {
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, txt.length);
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  toast(ok ? "已复制：" + txt : "请手动复制：" + txt);
 }
 
 // ---------- 底部状态条 ----------
@@ -791,6 +819,11 @@ function bindEvents() {
   var segs = document.querySelectorAll(".seg-btn");
   for (var i = 0; i < segs.length; i++) {
     segs[i].onclick = function () { switchView(this.dataset.view); };
+  }
+  $("aboutBtn").onclick = toggleAbout;
+  var aboutLinks = document.querySelectorAll(".about-link");
+  for (var k = 0; k < aboutLinks.length; k++) {
+    aboutLinks[k].onclick = function () { copyText(this.dataset.copy); };
   }
   $("taskAdd").onclick = addTask;
   $("taskTitle").onkeydown = function (e) { if (e.key === "Enter") addTask(); };

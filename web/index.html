@@ -28,6 +28,7 @@
       <div class="brand">
         <span class="brand-mark"><i></i><i></i><i></i></span>
         <span class="brand-name">局域网在线协作工具</span>
+        <button class="about-btn" id="aboutBtn" title="关于作者（站内离线页）"><i></i><span class="ab-long">关于作者</span><span class="ab-short">作者</span></button>
       </div>
       <div class="seg">
         <button class="seg-btn active" data-view="tasks">任务</button>
@@ -129,6 +130,42 @@
           <div id="sheetHost" class="sheet-host hidden"></div>
           <div id="docHost" class="doc-host hidden"></div>
         </section>
+      </section>
+
+      <!-- ===== 关于作者（站内离线页，不联网） ===== -->
+      <section id="viewAbout" class="view hidden">
+        <header class="panel page-head">
+          <div>
+            <div class="eyebrow">ABOUT</div>
+            <h1 class="page-title">关于作者</h1>
+          </div>
+          <p class="page-meta"><span>站内离线页</span><span class="sep"></span><span>不发起网络请求</span></p>
+        </header>
+
+        <div class="panel about-card">
+          <div class="about-avatar"><img src="/static/img/author.png" alt="洋芋"></div>
+          <h2 class="about-name">洋芋 · YangYu</h2>
+          <p class="about-role">业余开发者 · 摄影 / 音乐 / VIBECODING</p>
+          <div class="about-tags">
+            <span>VIBECODING</span><span>技术流</span><span>摄影</span><span>音乐</span><span>水瓶座</span><span>INFP</span>
+          </div>
+          <p class="about-bio">偏爱「零依赖、离线可用」的小工具：一个 HTML 文件就能打开的博客、纯标准库起服务的压缩工厂，以及这台内网里的协作台。</p>
+          <p class="about-motto">工具该小、该稳，断网也能干活。</p>
+
+          <div class="about-links">
+            <button class="about-link" data-copy="https://github.com/YangYuT1127">
+              <b>GitHub</b><small>github.com/YangYuT1127</small>
+            </button>
+            <button class="about-link" data-copy="https://yangyut1127.github.io/blog/">
+              <b>YangYu&rsquo;s Blog</b><small>yangyut1127.github.io/blog</small>
+            </button>
+            <button class="about-link" data-copy="https://github.com/YangYuT1127/lan-collab">
+              <b>lan-collab</b><small>本工具的仓库</small>
+            </button>
+          </div>
+
+          <p class="about-note">这一页取自作者个人博客的「关于我」，整页在站内渲染，不会联网打开任何外部页面。点上面的卡片可复制地址，到能上网的机器上再打开。</p>
+        </div>
       </section>
     </main>
 
