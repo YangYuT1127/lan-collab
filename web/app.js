@@ -91,25 +91,37 @@ function bindLogin() {
 // ---------- 视图切换 ----------
 function switchView(view) {
   state.view = view;
-  var isAbout = view === "about";
-  if (!isAbout) state.lastView = view;
+  state.lastView = view;
   $("viewTasks").classList.toggle("hidden", view !== "tasks");
-  $("viewDocs").classList.toggle("hidden", isAbout || view === "tasks");
-  $("viewAbout").classList.toggle("hidden", !isAbout);
-  var keep = isAbout ? (state.lastView || "tasks") : view;
+  $("viewDocs").classList.toggle("hidden", view === "tasks");
   var btns = document.querySelectorAll(".seg-btn");
   for (var i = 0; i < btns.length; i++) {
-    btns[i].classList.toggle("active", btns[i].dataset.view === keep);
+    btns[i].classList.toggle("active", btns[i].dataset.view === view);
   }
-  var ab = $("aboutBtn");
-  if (ab) ab.classList.toggle("active", isAbout);
-  if (isAbout) window.scrollTo(0, 0);
 }
 
-/* 站内离线打开作者页：再次点击回到原来那一页 */
-function toggleAbout() {
-  if (state.view === "about") { switchView(state.lastView || "tasks"); return; }
-  switchView("about");
+/* 关于作者：就在本页弹出个人博客整站
+   iframe 指向站内 /static/blog.html（图片全部内嵌），断网也能看完整站；
+   第一次点开时才加载，关掉后保留，再点开是瞬时的。 */
+var blogReady = false;
+function openBlog() {
+  var ov = $("blogOv");
+  if (!ov) return;
+  if (!blogReady) { $("blogFrame").src = "/static/blog.html"; blogReady = true; }
+  ov.classList.add("on");
+  ov.setAttribute("aria-hidden", "false");
+  document.documentElement.style.overflow = "hidden";
+  var ab = $("aboutBtn");
+  if (ab) ab.classList.add("active");
+}
+function closeBlog() {
+  var ov = $("blogOv");
+  if (!ov || !ov.classList.contains("on")) return;
+  ov.classList.remove("on");
+  ov.setAttribute("aria-hidden", "true");
+  document.documentElement.style.overflow = "";
+  var ab = $("aboutBtn");
+  if (ab) ab.classList.remove("active");
 }
 
 /* 内网不通外网：地址只复制，不跳转 */
@@ -820,11 +832,13 @@ function bindEvents() {
   for (var i = 0; i < segs.length; i++) {
     segs[i].onclick = function () { switchView(this.dataset.view); };
   }
-  $("aboutBtn").onclick = toggleAbout;
-  var aboutLinks = document.querySelectorAll(".about-link");
-  for (var k = 0; k < aboutLinks.length; k++) {
-    aboutLinks[k].onclick = function () { copyText(this.dataset.copy); };
-  }
+  $("aboutBtn").onclick = openBlog;
+  $("blogClose").onclick = closeBlog;
+  var veil = document.querySelector(".blog-veil");
+  if (veil) veil.onclick = closeBlog;
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" || e.keyCode === 27) closeBlog();
+  });
   $("taskAdd").onclick = addTask;
   $("taskTitle").onkeydown = function (e) { if (e.key === "Enter") addTask(); };
 
